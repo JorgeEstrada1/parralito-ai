@@ -1,0 +1,16 @@
+# Claves y datos privados: nunca al repositorio
+.env
+.env.*
+!plantilla.env
+*.db
+*.sqlite3
+media/
+work/
+respaldo_*/
+
+# Entornos y dependencias
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+frontend/node_modules/
