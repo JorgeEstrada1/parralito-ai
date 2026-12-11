@@ -53,6 +53,21 @@ uvicorn main:app --reload --host 127.0.0.1 --port 8000
 
 Abre **http://127.0.0.1:8000**.
 
+## Servidor 24/7 en Oracle Cloud (sin tu PC)
+
+La oficina puede vivir en un servidor gratuito de Oracle Cloud (Always Free: 2 núcleos ARM, 12 GB de RAM, 200 GB) y abrirse desde cualquier lugar con HTTPS.
+
+1. Crea la instancia: Ubuntu 24.04, forma `VM.Standard.A1.Flex` (2 OCPU, 12 GB), IP pública. En la red (Security List) abre la entrada TCP 80 y 443.
+2. En «Script de cloud-init» pega `deploy/oracle-cloud-init.sh` cambiando `__CODIGO__` por un código de instalación (12 caracteres o más).
+3. En unos minutos queda en `https://<ip-con-guiones>.sslip.io` (también se guarda en `DIRECCION.txt` del servidor).
+4. La primera vez, la página de acceso pide el código de instalación y tu contraseña nueva (mínimo 10 caracteres). Desde ahí todo exige sesión: páginas, API, WebSocket y medios.
+5. En **Ajustes** pones las claves (Claude, Voznelya, YouTube). Se prueban sin gastar (YouTube usa 1 unidad gratuita), se guardan solo en el `.env` del servidor y nunca se vuelven a mostrar.
+6. **Actualizar oficina desde GitHub** (en Ajustes) hace copia de la base, `git pull`, instala dependencias si cambiaron y reinicia el servicio. No corre si hay trabajos en curso.
+
+En el servidor: servicio `parralito` (systemd), Caddy con HTTPS automático, copia diaria de `office.db` en `respaldos_db/` (las 10 últimas). En la PC nada cambia: sin `OFICINA_SERVIDOR=1` la oficina sigue abierta en tu Wi-Fi como antes.
+
+Oracle puede recuperar instancias Always Free que pasen 7 días casi sin uso de CPU, red y memoria; pasar la cuenta a «Pay As You Go» lo evita y sigue sin costo mientras uses solo recursos Always Free.
+
 ## Guiones para grabar (Tefi → tus clips → Voz → Nico)
 
 1. Clic en **Tefi** → «Guiones para grabar». Elige una idea (Navidad, Amigo secreto…) o escribe la tuya, cuántos guiones (1 a 7) y la duración (15, 30 o 60 s) → **Escribir guiones con Tefi**.

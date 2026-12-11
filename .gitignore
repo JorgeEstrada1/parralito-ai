@@ -14,3 +14,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 frontend/node_modules/
+
+# Servidor: contraseña (hash), copias de la base
+acceso.json
+acceso.tmp
+respaldos_db/

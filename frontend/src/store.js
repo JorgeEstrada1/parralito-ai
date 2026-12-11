@@ -76,6 +76,8 @@ class OfficeStore {
     ws.onmessage = (e) => this.onMessage(JSON.parse(e.data))
     ws.onclose = () => {
       this.set({ connected: false })
+      // En el servidor, una sesión vencida cierra el WebSocket: vuelve a la página de acceso.
+      fetch('/api/acceso/estado').then((r) => r.json()).then((st) => { if (st.servidor && !st.sesion) location.href = '/acceso' }).catch(() => {})
       setTimeout(() => this.connect(), 2500)
     }
     ws.onerror = () => ws.close()

@@ -330,3 +330,20 @@ form .ideas button.on { background: var(--c); color: #1a1229; border-color: var(
 @media (max-width: 560px) {
   .g-tomas li { grid-template-columns: 26px 1fr 80px; }
 }
+
+/* ---------- Ajustes ---------- */
+.modal-bg { position: fixed; inset: 0; background: rgba(8, 4, 16, 0.72); display: grid; place-items: center; z-index: 50; padding: 16px; }
+.modal { width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--panel); border: 3px solid var(--line); border-radius: 10px; padding: 16px; }
+.modal header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.modal h2 { margin: 0; font: 12px var(--pixel); color: var(--yellow); }
+.modal h3 { margin: 14px 0 6px; font: 10px var(--pixel); color: #f3b6dc; }
+.modal section { border-top: 2px solid var(--line); padding-top: 4px; }
+.modal section:first-of-type { border-top: 0; }
+.modal header .ghost { width: auto; margin: 0; }
+.aj-key { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
+.aj-row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.aj-row b { font: 600 14px system-ui, sans-serif; }
+.aj-row input, .aj-pw input { flex: 1; min-width: 0; background: #1d1430; color: var(--ink); border: 2px solid var(--line); border-radius: 6px; padding: 9px; font: 15px system-ui, sans-serif; }
+.aj-row .ghost { width: auto; margin: 0; white-space: nowrap; }
+.aj-pw { display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 560px) { .aj-row { flex-wrap: wrap; } .aj-row .ghost { width: 100%; } }

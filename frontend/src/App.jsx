@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import RadarPanel from './components/RadarPanel.jsx'
 import PhaserGame from './PhaserGame.jsx'
 import AgentPanel from './components/AgentPanel.jsx'
+import Ajustes from './components/Ajustes.jsx'
 import { AGENTS, RADAR_STATE, STATUS_LABEL } from './config.js'
 import { bus, store, useOffice } from './store.js'
 
@@ -11,6 +12,7 @@ export default function App() {
   const s = useOffice()
   const [selected, setSelected] = useState('tefi')
   const [pauseBusy, setPauseBusy] = useState(false)
+  const [ajustes, setAjustes] = useState(false)
 
   useEffect(() => bus.on('select', (id) => setSelected(id)), [])
   useEffect(() => { bus.emit('select', selected) }, [selected])
@@ -45,9 +47,11 @@ export default function App() {
           <button className={`pause ${s.settings.paused ? 'is-paused' : ''}`} onClick={togglePause} disabled={pauseBusy || !s.connected}>
             {s.settings.paused ? 'Reanudar asignaciones' : 'Pausar asignaciones'}
           </button>
+          <button className="pause" onClick={() => setAjustes(true)}>Ajustes</button>
         </div>
       </header>
 
+      {ajustes && <Ajustes onClose={() => setAjustes(false)} />}
       {s.settings.paused && <div className="banner">Oficina en pausa: los trabajos en curso terminan, pero no se aceptan nuevos.</div>}
 
       <main className={`layout ${['nico', 'tefi'].includes(selected) ? 'wide' : ''}`}>

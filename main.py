@@ -21,7 +21,7 @@ MEDIA_VIDEO=ROOT/'media'/'video'  # reels renderizados por Nico
 MEDIA_UPLOADS=ROOT/'media'/'uploads'  # fotos, clips y música subidos para Nico
 MEDIA_WORK=ROOT/'media'/'work'  # temporales de render (se limpian solos)
 
-from services.voice import VoznelyaError, get_voice_provider, voice_status  # noqa: E402  (Voznelya)
+from services.voice import DEFAULT_BASE_URL, VoznelyaClient, VoznelyaError, get_voice_provider, voice_status  # noqa: E402  (Voznelya)
 import importlib.util  # noqa: E402
 try:
  from services import video  # noqa: E402  (editor local de Nico con FFmpeg)
@@ -99,6 +99,9 @@ async def lifespan(app):
 
 app=FastAPI(title='EL PARRALITO AI Pixel Office',lifespan=lifespan)
 app.add_middleware(CORSMiddleware,allow_origins=['http://localhost:8000','http://127.0.0.1:8000','http://localhost:5173','http://127.0.0.1:5173'],allow_methods=['GET','POST','PUT'],allow_headers=['*'])
+from services.acceso import install as install_acceso  # noqa: E402
+# En el servidor (OFICINA_SERVIDOR=1) todo exige contraseña; en la PC la oficina sigue igual que siempre.
+acceso=install_acceso(app,ROOT/'acceso.json')
 
 class TaskRequest(BaseModel):
  agent:str
@@ -735,6 +738,25 @@ guiones = install_guiones(app, db, now, send_all, broadcast, is_paused, hooks={
  'wake_word':lambda:WAKE_WORD,
  'create_voz':lambda text,voice_id:create_voz_job(TaskRequest(agent='voz',task=f'{WAKE_WORD} {text}',voice_id=voice_id)),
  'create_reel':lambda spec:nico_reel(ReelRequest(**spec))})
+
+from services.ajustes import install as install_ajustes
+import anthropic  # noqa: E402
+async def test_anthropic_key(key):
+ # Lista de modelos: comprueba la clave sin gastar tokens.
+ try:await AsyncAnthropic(api_key=key,timeout=20.0,max_retries=0).models.list(limit=1)
+ except anthropic.AuthenticationError as exc:raise PermissionError from exc
+ return {}
+async def test_voznelya_key(key):
+ # Consulta de la cuenta: comprueba la clave sin gastar créditos.
+ try:me=await VoznelyaClient(api_key=key,base_url=os.getenv('VOZNELYA_BASE_URL',DEFAULT_BASE_URL).rstrip('/'),timeout=20.0).me()
+ except VoznelyaError as exc:
+  if any(c in str(exc) for c in (' 401',' 403')):raise PermissionError from exc
+  raise
+ return {'creditos':me.get('credit_balance')}
+def busy_jobs():
+ with db() as c:n=c.execute("SELECT COUNT(*) FROM jobs WHERE status IN ('queued','working')").fetchone()[0]
+ return n+(1 if radar.status().get('running') else 0)
+ajustes=install_ajustes(app,hooks={'root':lambda:ROOT,'env_path':lambda:ROOT/'.env','db_path':lambda:DB,'test_anthropic':lambda k:test_anthropic_key(k),'test_voznelya':lambda k:test_voznelya_key(k),'busy':lambda:busy_jobs()})
 
 # Recursos compilados de la oficina (JS/CSS, sprites). Va al final para no tapar las rutas de la API.
 if OFFICE_DIST.exists():app.mount('/',StaticFiles(directory=OFFICE_DIST),name='office')

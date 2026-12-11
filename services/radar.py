@@ -946,7 +946,8 @@ class RadarService:
         async def youtube_key(req: YoutubeKey, request: Request):
             """Guarda YOUTUBE_API_KEY en .env tras probarla con 1 unidad de cuota. Solo desde la propia PC; nunca devuelve la clave."""
             host = request.client.host if request.client else ''
-            if host not in LOCAL_HOSTS:
+            # En el servidor (OFICINA_SERVIDOR=1) el acceso con contraseña ya protege esta ruta.
+            if host not in LOCAL_HOSTS and os.getenv('OFICINA_SERVIDOR', '').strip().lower() not in ('1', 'true', 'si', 'sí'):
                 raise HTTPException(403, 'Por seguridad, la clave solo se puede guardar desde la PC del servidor (http://127.0.0.1:8000).')
             key = req.key.strip()
             if not GOOGLE_KEY_RE.fullmatch(key):
